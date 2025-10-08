@@ -16,9 +16,11 @@ mod routes;
 mod utils;
 mod middleware;
 mod handlers;
+mod state; // Add the new state module
 
 use config::database;
-use middleware::auth::AppState;
+// Import AppState from the new state module
+use state::AppState;
 
 #[tokio::main]
 async fn main(){
@@ -45,13 +47,11 @@ async fn main(){
         .nest("/api/task", routes::task::task_routes())
         .nest("/api/categories", routes::category::category_routes())
         .nest("/api/tags", routes::tag::tag_routes())
-        .with_state(app_state.clone())
-        .layer(tower::ServiceBuilder::new()
-            .layer(axum::middleware::from_fn(move |req: Request, next: Next| {
-                let mut req = req;
-                req.extensions_mut().insert(app_state.clone());
-                next.run(req)
-            })))
+        .layer(axum::middleware::from_fn(move |req: Request, next: Next| {
+            let mut req = req;
+            req.extensions_mut().insert(app_state.clone());
+            next.run(req)
+        }))
         .layer(
             ServiceBuilder::new()
                 .layer(
@@ -60,7 +60,8 @@ async fn main(){
                         .allow_methods(Any)
                         .allow_headers(Any),
                 )
-        );
+        )
+        .with_state(app_state.clone());
 
         //run our app with hyper
         let host = std::env::var("SERVER_HOST").unwrap_or_else(|_|"127.0.0.1".to_string());

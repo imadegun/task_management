@@ -1,4 +1,4 @@
-use axum::{  
+use axum::{
     routing::{get, post, put, delete},
     Router,
     extract::{Path, State, Extension},
@@ -8,9 +8,11 @@ use axum::{
 use std::sync::Arc;
 use serde_json::Value;
 
-use crate::middleware::auth::{AppState, auth_middleware};
+use crate::middleware::auth::auth_middleware;
 use crate::models::tag::{Tag, CreateTag, UpdateTag};
 use crate::handlers::tag;
+// Import AppState from the new state module
+use crate::state::AppState;
 
 pub fn tag_routes() -> Router<Arc<AppState>> {
     Router::new()

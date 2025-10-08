@@ -9,14 +9,17 @@ use std::sync::Arc;
 use validator::Validate;
 
 use crate::handlers::auth;
-use crate::middleware::auth::AppState;
+use crate::middleware::auth::{auth_middleware};
 use crate::models::user::{CreateUser, LoginUser, UserResponse};
+// Import AppState from the new state module
+use crate::state::AppState;
 
 pub fn auth_routes() -> Router<Arc<AppState>> {
     Router::new()
         .route("/register", post(register))
         .route("/login", post(login))
         .route("/me", get(me))
+        .route_layer(axum::middleware::from_fn(auth_middleware))
 }
 
 async fn register(

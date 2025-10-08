@@ -8,9 +8,11 @@ use axum::{
 use std::sync::Arc;
 use serde_json::Value;
 
-use crate::middleware::auth::{AppState, auth_middleware};
+use crate::middleware::auth::auth_middleware;
 use crate::models::task::{Task, CreateTask, UpdateTask};
 use crate::handlers::task;
+// Import AppState from the new state module
+use crate::state::AppState;
 
 pub fn task_routes() -> Router<Arc<AppState>> {
     Router::new()
